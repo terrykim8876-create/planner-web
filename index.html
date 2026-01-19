@@ -284,6 +284,14 @@
       border: 1px dashed var(--line);
       background: #f7f0e2;
     }
+    details {
+      margin-top: 8px;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
     @media (max-width: 1100px) {
       .grid { grid-template-columns: 1fr; }
     }
@@ -319,6 +327,16 @@
         </div>
         <div class="row" style="margin-top:12px;">
           <div>
+            <label for="overallGoal">전체 목표량</label>
+            <input id="overallGoal" type="number" min="0" step="1" placeholder="예: 1000" />
+          </div>
+          <div>
+            <label for="overallUnit">전체 단위</label>
+            <input id="overallUnit" type="text" placeholder="예: 문제/페이지" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <div>
             <label for="qtyGoal">오늘 목표량</label>
             <input id="qtyGoal" type="number" min="0" step="1" placeholder="예: 40" />
           </div>
@@ -348,8 +366,36 @@
             <div class="small">오늘 목표 달성률</div>
             <div class="progress-value" id="progressValue">0%</div>
             <div class="small" id="qtyProgress">목표량 0 / 달성 0</div>
+            <div class="small" id="overallProgress">전체 목표 0 / 남은 0</div>
           </div>
           <div class="badge" id="progressBadge">보합</div>
+        </div>
+
+        <div class="trend" style="margin-top:12px;">
+          <div class="small" style="margin-bottom:8px;">과목 기록 (오늘/선택 과목)</div>
+          <div class="row">
+            <div>
+              <label for="subjectQtyGoal">과목 목표량</label>
+              <input id="subjectQtyGoal" type="number" min="0" step="1" placeholder="예: 30" />
+            </div>
+            <div>
+              <label for="subjectQtyDone">과목 달성량</label>
+              <input id="subjectQtyDone" type="number" min="0" step="1" placeholder="예: 25" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <div>
+              <label for="subjectQtyUnit">과목 단위</label>
+              <input id="subjectQtyUnit" type="text" placeholder="예: 문제/페이지" />
+            </div>
+            <div>
+              <label for="subjectMemo">과목 메모</label>
+              <input id="subjectMemo" type="text" placeholder="과목별 메모" />
+            </div>
+          </div>
+          <div class="actions">
+            <button id="subjectSave" class="blue">과목 기록 저장</button>
+          </div>
         </div>
 
         <div class="trend">
@@ -464,7 +510,11 @@
           <div class="small" id="summaryTodo">체크리스트: -</div>
           <div class="small" id="summaryTodoList">완료: -</div>
           <div class="small" id="summaryMemo">메모: -</div>
+          <div class="small" id="summarySubjects">과목별: -</div>
         </div>
+
+        <label style="margin-top:16px;">완료 리포트</label>
+        <div class="day-summary" id="completedReports">아직 완료된 과목이 없습니다.</div>
       </section>
     </div>
   </div>
@@ -481,6 +531,8 @@
   <script>
     const studyDateEl = document.getElementById("studyDate");
     const dailyGoalEl = document.getElementById("dailyGoal");
+    const overallGoalEl = document.getElementById("overallGoal");
+    const overallUnitEl = document.getElementById("overallUnit");
     const qtyGoalEl = document.getElementById("qtyGoal");
     const qtyDoneEl = document.getElementById("qtyDone");
     const qtyUnitEl = document.getElementById("qtyUnit");
@@ -492,6 +544,11 @@
     const todoAddBtn = document.getElementById("todoAdd");
     const todoListEl = document.getElementById("todoList");
     const linkCalendarEl = document.getElementById("linkCalendar");
+    const subjectQtyGoalEl = document.getElementById("subjectQtyGoal");
+    const subjectQtyDoneEl = document.getElementById("subjectQtyDone");
+    const subjectQtyUnitEl = document.getElementById("subjectQtyUnit");
+    const subjectMemoEl = document.getElementById("subjectMemo");
+    const subjectSaveBtn = document.getElementById("subjectSave");
     const rightTabsEl = document.getElementById("rightTabs");
     const tabAutoEl = document.getElementById("tabAuto");
     const tabManualEl = document.getElementById("tabManual");
@@ -506,6 +563,7 @@
     const progressValueEl = document.getElementById("progressValue");
     const progressBadgeEl = document.getElementById("progressBadge");
     const qtyProgressEl = document.getElementById("qtyProgress");
+    const overallProgressEl = document.getElementById("overallProgress");
     const trendCanvas = document.getElementById("trendChart");
     const barCanvas = document.getElementById("barChart");
     const rangeTabsEl = document.getElementById("rangeTabs");
@@ -516,6 +574,8 @@
     const summaryTodoEl = document.getElementById("summaryTodo");
     const summaryTodoListEl = document.getElementById("summaryTodoList");
     const summaryMemoEl = document.getElementById("summaryMemo");
+    const summarySubjectsEl = document.getElementById("summarySubjects");
+    const completedReportsEl = document.getElementById("completedReports");
     const storageStatusEl = document.getElementById("storageStatus");
     const breakOverlayEl = document.getElementById("breakOverlay");
     const breakTimerEl = document.getElementById("breakTimer");
@@ -535,7 +595,12 @@
       quantityGoals: {},
       quantityDone: {},
       quantityUnits: {},
-      todos: {}
+      todos: {},
+      overallGoal: 0,
+      overallUnit: "",
+      subjectQuantities: {},
+      subjectMemos: {},
+      completedReports: []
     };
 
     let running = false;
@@ -600,6 +665,11 @@
       qtyUnitEl.value = data.quantityUnits[key] || "";
     }
 
+    function loadGlobalFields() {
+      overallGoalEl.value = data.overallGoal || "";
+      overallUnitEl.value = data.overallUnit || "";
+    }
+
     function formatDateKey(date) {
       return date.toISOString().slice(0, 10);
     }
@@ -646,6 +716,37 @@
       return getTodaySessions().reduce((acc, item) => acc + item.durationMs, 0);
     }
 
+    function getSubjectTotals(subjectId) {
+      let timeMs = 0;
+      data.sessions.forEach(session => {
+        if (session.subjectId === subjectId) {
+          timeMs += session.durationMs;
+        }
+      });
+      let goal = 0;
+      let done = 0;
+      let unit = "";
+      Object.values(data.subjectQuantities || {}).forEach(dayMap => {
+        const entry = dayMap && dayMap[subjectId];
+        if (entry) {
+          goal += Number(entry.goal || 0);
+          done += Number(entry.done || 0);
+          if (entry.unit) unit = entry.unit;
+        }
+      });
+      return { timeMs, goal, done, unit };
+    }
+
+    function getSubjectDateEntry(subjectId, dateKey) {
+      const dayMap = data.subjectQuantities[dateKey] || {};
+      return dayMap[subjectId] || { goal: "", done: "", unit: "" };
+    }
+
+    function getSubjectMemo(subjectId, dateKey) {
+      const dayMap = data.subjectMemos[dateKey] || {};
+      return dayMap[subjectId] || "";
+    }
+
     function updateTimerDisplay() {
       if (!running || !timerStart) {
         timerEl.textContent = "00:00:00";
@@ -676,16 +777,20 @@
       data.subjects.forEach(item => {
         const opt = document.createElement("option");
         opt.value = item.id;
-        opt.textContent = item.name;
+        opt.textContent = item.completedAt ? `${item.name} (완료)` : item.name;
         subjectSelectEl.appendChild(opt);
         const opt2 = document.createElement("option");
         opt2.value = item.id;
-        opt2.textContent = item.name;
+        opt2.textContent = item.completedAt ? `${item.name} (완료)` : item.name;
         manualSubjectEl.appendChild(opt2);
 
         const li = document.createElement("li");
         const span = document.createElement("span");
-        span.textContent = item.name;
+        const totals = getSubjectTotals(item.id);
+        const unit = totals.unit ? ` ${totals.unit}` : "";
+        const percent = totals.goal > 0 ? Math.round((totals.done / totals.goal) * 100) : 0;
+        const doneTag = item.completedAt ? ` · 완료 ${item.completedAt}` : "";
+        span.textContent = `${item.name} · ${formatDuration(totals.timeMs)} · ${totals.done}/${totals.goal}${unit} (${percent}%)${doneTag}`;
         const del = document.createElement("button");
         del.textContent = "삭제";
         del.className = "secondary";
@@ -693,11 +798,28 @@
         del.addEventListener("click", () => {
           data.subjects = data.subjects.filter(sub => sub.id !== item.id);
           data.sessions = data.sessions.filter(s => s.subjectId !== item.id);
+          Object.keys(data.subjectQuantities || {}).forEach(key => {
+            if (data.subjectQuantities[key]) delete data.subjectQuantities[key][item.id];
+          });
+          Object.keys(data.subjectMemos || {}).forEach(key => {
+            if (data.subjectMemos[key]) delete data.subjectMemos[key][item.id];
+          });
+          data.completedReports = data.completedReports.filter(r => r.subjectId !== item.id);
           scheduleSave();
           renderAll();
         });
+        const doneBtn = document.createElement("button");
+        doneBtn.textContent = item.completedAt ? "완료됨" : "완료";
+        doneBtn.className = item.completedAt ? "secondary" : "blue";
+        doneBtn.style.padding = "4px 8px";
+        doneBtn.disabled = Boolean(item.completedAt);
+        doneBtn.addEventListener("click", () => {
+          if (item.completedAt) return;
+          completeSubject(item.id);
+        });
         li.appendChild(span);
         li.appendChild(del);
+        li.appendChild(doneBtn);
         subjectListEl.appendChild(li);
       });
     }
@@ -804,6 +926,11 @@
       const unit = qtyUnitEl.value.trim() || "단위";
       const qtyPercent = qtyGoal > 0 ? Math.round((qtyDone / qtyGoal) * 100) : 0;
       qtyProgressEl.textContent = `목표량 ${qtyGoal} ${unit} / 달성 ${qtyDone} ${unit} (${qtyPercent}%)`;
+      const overallGoal = Number(overallGoalEl.value || 0);
+      const overallUnit = overallUnitEl.value.trim() || "단위";
+      const totalDone = Object.values(data.quantityDone || {}).reduce((acc, val) => acc + Number(val || 0), 0);
+      const remaining = Math.max(0, overallGoal - totalDone);
+      overallProgressEl.textContent = `전체 목표 ${overallGoal} ${overallUnit} / 남은 ${remaining} ${overallUnit}`;
     }
 
     function renderTrend() {
@@ -953,6 +1080,40 @@
       renderTrend();
       renderBars();
       renderCalendar();
+      renderCompletedReports();
+    }
+
+    function renderCompletedReports() {
+      if (!data.completedReports.length) {
+        completedReportsEl.textContent = "아직 완료된 과목이 없습니다.";
+        return;
+      }
+      completedReportsEl.innerHTML = "";
+      const reports = [...data.completedReports].sort((a, b) => {
+        return String(b.completedAt || "").localeCompare(String(a.completedAt || ""));
+      });
+      reports.forEach(report => {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        const unit = report.unit ? ` ${report.unit}` : "";
+        summary.textContent = `${report.name} · ${report.startAt} → ${report.completedAt}`;
+        details.appendChild(summary);
+        const meta = document.createElement("div");
+        meta.className = "small";
+        meta.textContent = `총 시간 ${formatDuration(report.totalTimeMs)} · 목표/달성 ${report.totalDone}/${report.totalGoal}${unit}`;
+        details.appendChild(meta);
+        if (report.logs && report.logs.length) {
+          const list = document.createElement("ul");
+          list.className = "list";
+          report.logs.forEach(log => {
+            const li = document.createElement("li");
+            li.textContent = `${log.date} ${log.timeRange} (${formatDuration(log.durationMs)})`;
+            list.appendChild(li);
+          });
+          details.appendChild(list);
+        }
+        completedReportsEl.appendChild(details);
+      });
     }
 
     function renderCalendar() {
@@ -982,6 +1143,7 @@
           selectedDate = key;
           studyDateEl.value = key;
           loadDayFields(key);
+          loadSubjectFields();
           renderAll();
         });
         const todos = data.todos[key] || [];
@@ -1004,6 +1166,26 @@
       const doneCount = todos.filter(t => t.done).length;
       const doneList = todos.filter(t => t.done).map(t => t.text);
       const memo = (data.notes[key] || "").trim();
+      const subjectLines = [];
+      const subjectTime = {};
+      data.sessions.forEach(session => {
+        if (session.date !== key) return;
+        subjectTime[session.subjectId] = (subjectTime[session.subjectId] || 0) + session.durationMs;
+      });
+      const subjectEntries = data.subjectQuantities[key] || {};
+      const subjectIds = new Set([
+        ...Object.keys(subjectTime),
+        ...Object.keys(subjectEntries)
+      ]);
+      subjectIds.forEach(id => {
+        const subject = data.subjects.find(s => s.id === id);
+        const name = subject ? subject.name : "과목";
+        const timeText = subjectTime[id] ? formatDuration(subjectTime[id]) : "00:00:00";
+        const entry = subjectEntries[id] || {};
+        const unit = entry.unit ? ` ${entry.unit}` : "";
+        const qtyText = entry.goal || entry.done ? `${entry.done || 0}/${entry.goal || 0}${unit}` : "0/0";
+        subjectLines.push(`${name}: ${timeText} · ${qtyText}`);
+      });
 
       summaryDateEl.textContent = key;
       summaryTimeEl.textContent = `공부 시간: ${formatDuration(totalMs)}`;
@@ -1011,6 +1193,7 @@
       summaryTodoEl.textContent = `체크리스트: ${doneCount}/${todos.length}`;
       summaryTodoListEl.textContent = doneList.length ? `완료: ${doneList.join(", ")}` : "완료: -";
       summaryMemoEl.textContent = memo ? `메모: ${memo}` : "메모: -";
+      summarySubjectsEl.textContent = subjectLines.length ? `과목별: ${subjectLines.join(" | ")}` : "과목별: -";
     }
 
     function startTimer() {
@@ -1044,6 +1227,7 @@
         durationMs: duration,
         timeRange
       });
+      ensureSubjectStart(subjectSelectEl.value, todayKey());
       running = false;
       timerStart = null;
       clearInterval(timerInterval);
@@ -1086,13 +1270,14 @@
         durationMs,
         timeRange
       });
-        manualStartEl.value = "";
-        manualEndEl.value = "";
-        manualMinutesEl.value = "";
-        selectedDate = dateKey;
-        scheduleSave();
-        renderAll();
-      }
+      ensureSubjectStart(manualSubjectEl.value, dateKey);
+      manualStartEl.value = "";
+      manualEndEl.value = "";
+      manualMinutesEl.value = "";
+      selectedDate = dateKey;
+      scheduleSave();
+      renderAll();
+    }
 
     function triggerBreak() {
       if (breakInterval) return;
@@ -1111,6 +1296,7 @@
         durationMs: duration,
         timeRange
       });
+      ensureSubjectStart(subjectSelectEl.value, todayKey());
       timerStart = null;
       scheduleSave();
       renderAll();
@@ -1142,6 +1328,13 @@
       data.notes[todayKey()] = memoEl.value;
       scheduleSave();
       renderDaySummary();
+    }
+
+    function updateOverall() {
+      data.overallGoal = Number(overallGoalEl.value || 0);
+      data.overallUnit = overallUnitEl.value.trim();
+      scheduleSave();
+      renderProgress();
     }
 
     function updateQuantity() {
@@ -1178,6 +1371,77 @@
       renderDaySummary();
     }
 
+    function loadSubjectFields() {
+      if (!subjectSelectEl.value) {
+        subjectQtyGoalEl.value = "";
+        subjectQtyDoneEl.value = "";
+        subjectQtyUnitEl.value = "";
+        subjectMemoEl.value = "";
+        return;
+      }
+      const key = todayKey();
+      const entry = getSubjectDateEntry(subjectSelectEl.value, key);
+      subjectQtyGoalEl.value = entry.goal || "";
+      subjectQtyDoneEl.value = entry.done || "";
+      subjectQtyUnitEl.value = entry.unit || "";
+      subjectMemoEl.value = getSubjectMemo(subjectSelectEl.value, key);
+    }
+
+    function saveSubjectEntry() {
+      if (!subjectSelectEl.value) {
+        alert("과목을 선택하세요.");
+        return;
+      }
+      const key = todayKey();
+      const subjectId = subjectSelectEl.value;
+      if (!data.subjectQuantities[key]) data.subjectQuantities[key] = {};
+      data.subjectQuantities[key][subjectId] = {
+        goal: Number(subjectQtyGoalEl.value || 0),
+        done: Number(subjectQtyDoneEl.value || 0),
+        unit: subjectQtyUnitEl.value.trim()
+      };
+      if (!data.subjectMemos[key]) data.subjectMemos[key] = {};
+      data.subjectMemos[key][subjectId] = subjectMemoEl.value.trim();
+      ensureSubjectStart(subjectId, key);
+      scheduleSave();
+      renderAll();
+    }
+
+    function ensureSubjectStart(subjectId, dateKey) {
+      const subject = data.subjects.find(s => s.id === subjectId);
+      if (!subject) return;
+      if (!subject.startAt) subject.startAt = dateKey;
+    }
+
+    function completeSubject(subjectId) {
+      const subject = data.subjects.find(s => s.id === subjectId);
+      if (!subject) return;
+      ensureSubjectStart(subjectId, todayKey());
+      subject.completedAt = todayKey();
+      const totals = getSubjectTotals(subjectId);
+      const logs = data.sessions
+        .filter(s => s.subjectId === subjectId)
+        .map(s => ({
+          date: s.date,
+          timeRange: s.timeRange,
+          durationMs: s.durationMs
+        }));
+      data.completedReports.push({
+        id: `${Date.now()}_${Math.random().toString(16).slice(2)}`,
+        subjectId,
+        name: subject.name,
+        startAt: subject.startAt || "",
+        completedAt: subject.completedAt,
+        totalTimeMs: totals.timeMs,
+        totalGoal: totals.goal,
+        totalDone: totals.done,
+        unit: totals.unit || "",
+        logs: logs.slice(-50)
+      });
+      scheduleSave();
+      renderAll();
+    }
+
     function scheduleSave() {
       if (window.__saveTimer) clearTimeout(window.__saveTimer);
       window.__saveTimer = setTimeout(() => {
@@ -1195,7 +1459,12 @@
         quantityGoals: safe.quantityGoals || {},
         quantityDone: safe.quantityDone || {},
         quantityUnits: safe.quantityUnits || {},
-        todos: safe.todos || {}
+        todos: safe.todos || {},
+        overallGoal: safe.overallGoal || 0,
+        overallUnit: safe.overallUnit || "",
+        subjectQuantities: safe.subjectQuantities || {},
+        subjectMemos: safe.subjectMemos || {},
+        completedReports: safe.completedReports || []
       };
     }
 
@@ -1204,10 +1473,12 @@
       window[callbackName] = (payload) => {
         try {
           if (payload && payload.ok === false) throw new Error("load failed");
-          data = normalizeData((payload && payload.data) || payload || {});
-          storageStatusEl.textContent = "구글 불러오기 완료";
-          loadDayFields(todayKey());
-          renderAll();
+        data = normalizeData((payload && payload.data) || payload || {});
+        storageStatusEl.textContent = "구글 불러오기 완료";
+        loadGlobalFields();
+        loadDayFields(todayKey());
+        loadSubjectFields();
+        renderAll();
         } catch (err) {
           storageStatusEl.textContent = "구글 불러오기 실패";
         } finally {
@@ -1254,13 +1525,17 @@
         renderAll();
       });
       memoEl.addEventListener("input", updateNotes);
+      overallGoalEl.addEventListener("input", updateOverall);
+      overallUnitEl.addEventListener("input", updateOverall);
       qtyGoalEl.addEventListener("input", updateQuantity);
       qtyDoneEl.addEventListener("input", updateQuantity);
       qtyUnitEl.addEventListener("input", updateQuantity);
       dailyGoalEl.addEventListener("input", updateDailyGoal);
+      subjectSelectEl.addEventListener("change", loadSubjectFields);
       studyDateEl.addEventListener("change", () => {
         loadDayFields(todayKey());
         selectedDate = todayKey();
+        loadSubjectFields();
         renderAll();
       });
       linkCalendarEl.addEventListener("change", () => {
@@ -1277,6 +1552,7 @@
       });
       manualAddBtn.addEventListener("click", addManualSession);
       todoAddBtn.addEventListener("click", addTodo);
+      subjectSaveBtn.addEventListener("click", saveSubjectEntry);
       rangeTabsEl.addEventListener("click", (event) => {
         const btn = event.target.closest("button[data-range]");
         if (!btn) return;
