@@ -1,0 +1,1298 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>스터디 플래너</title>
+  <style>
+    :root {
+      --bg: #f2efe6;
+      --panel: #fffaf2;
+      --ink: #1f1c17;
+      --muted: #6d6257;
+      --accent: #d16b4e;
+      --accent-2: #2f5f7a;
+      --line: #d8cdbd;
+      --good: #d04b3c;
+      --bad: #2f5f7a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "NanumSquareRound", "Gowun Batang", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 20%, #ffe9d6 0, transparent 40%),
+        radial-gradient(circle at 90% 10%, #dfe8ff 0, transparent 40%),
+        var(--bg);
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 18px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: 1px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr 0.9fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      background: #fffdf8;
+      color: var(--ink);
+    }
+    textarea {
+      min-height: 160px;
+      resize: vertical;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .row + .row { margin-top: 12px; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #b38b70;
+    }
+    button.blue {
+      background: var(--accent-2);
+    }
+    .timer {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin: 10px 0;
+    }
+    .progress-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f4ead9;
+      border: 1px dashed var(--line);
+    }
+    .progress-value {
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .trend {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f7f0e2;
+      border: 1px dashed var(--line);
+    }
+    .range-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .range-tabs button {
+      background: #d9c7b1;
+      color: var(--ink);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .range-tabs button.active {
+      background: var(--accent-2);
+      color: #fff;
+    }
+    canvas {
+      width: 100%;
+      height: 180px;
+      display: block;
+    }
+    .list {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+    .list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fff8ec;
+      border: 1px solid var(--line);
+    }
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .todo-done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e6d8c5;
+    }
+    .tab-buttons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tab-buttons button {
+      background: #d9c7b1;
+      color: var(--ink);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .tab-buttons button.active {
+      background: var(--accent-2);
+      color: #fff;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    .break-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(20, 16, 10, 0.75);
+      color: #fff;
+      z-index: 10;
+    }
+    .break-card {
+      background: #2b2620;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      width: min(420px, 90vw);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+    }
+    .break-card h2 { margin: 0 0 10px; }
+    .status {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .calendar button {
+      background: #fff8ec;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 0;
+      font-size: 12px;
+    }
+    .calendar button.active {
+      background: var(--accent-2);
+      color: #fff;
+    }
+    .calendar button.done-day {
+      position: relative;
+    }
+    .calendar button.done-day::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: absolute;
+      right: 6px;
+      top: 6px;
+    }
+    .calendar .weekday {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .day-summary {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed var(--line);
+      background: #f7f0e2;
+    }
+    @media (max-width: 1100px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>스터디 플래너</h1>
+        <div class="subtitle">공부 자산 관리: 기록과 추세를 한 번에.</div>
+      </div>
+      <div class="actions">
+        <button id="connect" class="blue">구글 불러오기</button>
+        <button id="saveNow" class="secondary">구글 저장</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <label for="studyDate">오늘 날짜</label>
+        <input id="studyDate" type="date" />
+
+        <div class="row" style="margin-top:12px;">
+          <div>
+            <label for="dailyGoal">오늘 목표 시간 (분)</label>
+            <input id="dailyGoal" type="number" min="0" step="10" placeholder="예: 180" />
+          </div>
+          <div>
+            <label for="subjectSelect">과목 선택</label>
+            <select id="subjectSelect"></select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <div>
+            <label for="qtyGoal">오늘 목표량</label>
+            <input id="qtyGoal" type="number" min="0" step="1" placeholder="예: 40" />
+          </div>
+          <div>
+            <label for="qtyDone">오늘 달성량</label>
+            <input id="qtyDone" type="number" min="0" step="1" placeholder="예: 32" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <div>
+            <label for="qtyUnit">단위</label>
+            <input id="qtyUnit" type="text" placeholder="예: 페이지/문제/챕터" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="start">Start</button>
+          <button id="stop" class="secondary">Stop</button>
+          <button id="addSubject" class="blue">과목 추가</button>
+        </div>
+
+        <div class="timer" id="timer">00:00:00</div>
+        <div class="small" id="timerStatus">대기 중</div>
+
+        <div class="progress-box" style="margin-top:14px;">
+          <div>
+            <div class="small">오늘 목표 달성률</div>
+            <div class="progress-value" id="progressValue">0%</div>
+            <div class="small" id="qtyProgress">목표량 0 / 달성 0</div>
+          </div>
+          <div class="badge" id="progressBadge">보합</div>
+        </div>
+
+        <div class="trend">
+          <div class="small" style="margin-bottom:8px;">최근 7일 공부시간 추세</div>
+          <canvas id="trendChart" width="500" height="180"></canvas>
+        </div>
+
+        <div class="trend">
+          <div class="small">누적 공부시간 막대</div>
+          <div class="range-tabs" id="rangeTabs">
+            <button type="button" data-range="day" class="active">하루</button>
+            <button type="button" data-range="week">일주일</button>
+            <button type="button" data-range="month">한달</button>
+            <button type="button" data-range="quarter">3개월</button>
+            <button type="button" data-range="half">6개월</button>
+          </div>
+          <canvas id="barChart" width="500" height="180"></canvas>
+        </div>
+
+        <label style="margin-top:16px;">과목 목록</label>
+        <ul class="list" id="subjectList"></ul>
+      </section>
+
+      <section class="card">
+        <div class="tab-buttons" id="rightTabs">
+          <button type="button" data-tab="auto" class="active">자동 기록</button>
+          <button type="button" data-tab="manual">수동 입력</button>
+        </div>
+
+        <div class="tab-panel active" id="tabAuto">
+          <label for="memo">오늘 메모</label>
+          <textarea id="memo" placeholder="오늘 한 일, 느낀 점, 아이디어 등을 자유롭게 적어보세요."></textarea>
+
+          <label for="todoInput" style="margin-top:16px;">할 일 체크리스트</label>
+          <div class="small" style="margin-bottom:6px;">
+            <label style="display:flex; gap:6px; align-items:center;">
+              <input id="linkCalendar" type="checkbox" checked />
+              달력 날짜에 저장
+            </label>
+          </div>
+          <div class="row">
+            <div>
+              <input id="todoInput" type="text" placeholder="할 일 입력 후 추가" />
+            </div>
+            <div>
+              <button id="todoAdd" class="blue" style="width:100%;">추가</button>
+            </div>
+          </div>
+          <ul class="list" id="todoList" style="margin-top:12px;"></ul>
+
+          <label for="sessionList" style="margin-top:16px;">오늘 기록</label>
+          <ul class="list" id="sessionList"></ul>
+        </div>
+
+        <div class="tab-panel" id="tabManual">
+          <div class="row">
+            <div>
+              <label for="manualDate">날짜</label>
+              <input id="manualDate" type="date" />
+            </div>
+            <div>
+              <label for="manualSubject">과목</label>
+              <select id="manualSubject"></select>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <div>
+              <label for="manualStart">시작 시간</label>
+              <input id="manualStart" type="time" step="1" />
+            </div>
+            <div>
+              <label for="manualEnd">종료 시간</label>
+              <input id="manualEnd" type="time" step="1" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <div>
+              <label for="manualMinutes">총 공부 시간 (분)</label>
+              <input id="manualMinutes" type="number" min="1" step="1" placeholder="예: 90" />
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button id="manualAdd" class="blue" style="width:100%;">기록 추가</button>
+            </div>
+          </div>
+          <div class="small" style="margin-top:8px;">
+            시작/종료 시간이 있으면 우선 적용하고, 없으면 분 입력을 사용합니다.
+          </div>
+        </div>
+
+        <div class="status" id="storageStatus">구글 연동 필요</div>
+      </section>
+
+      <section class="card">
+        <label>달력</label>
+        <div class="calendar">
+          <div class="weekday">일</div>
+          <div class="weekday">월</div>
+          <div class="weekday">화</div>
+          <div class="weekday">수</div>
+          <div class="weekday">목</div>
+          <div class="weekday">금</div>
+          <div class="weekday">토</div>
+        </div>
+        <div class="calendar" id="calendarGrid"></div>
+
+        <div class="day-summary" id="daySummary">
+          <div class="small">선택한 날짜 요약</div>
+          <div id="summaryDate" style="margin-top:6px; font-weight:700;">-</div>
+          <div class="small" id="summaryTime">공부 시간: -</div>
+          <div class="small" id="summaryQty">목표량/달성량: -</div>
+          <div class="small" id="summaryTodo">체크리스트: -</div>
+          <div class="small" id="summaryTodoList">완료: -</div>
+          <div class="small" id="summaryMemo">메모: -</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="break-overlay" id="breakOverlay">
+    <div class="break-card">
+      <h2>휴식 시간</h2>
+      <p>50분 공부 완료. 10분 쉬어주세요.</p>
+      <div class="timer" id="breakTimer">10:00</div>
+      <button id="resume" class="blue" style="margin-top:12px;">휴식 종료</button>
+    </div>
+  </div>
+
+  <script>
+    const studyDateEl = document.getElementById("studyDate");
+    const dailyGoalEl = document.getElementById("dailyGoal");
+    const qtyGoalEl = document.getElementById("qtyGoal");
+    const qtyDoneEl = document.getElementById("qtyDone");
+    const qtyUnitEl = document.getElementById("qtyUnit");
+    const subjectSelectEl = document.getElementById("subjectSelect");
+    const subjectListEl = document.getElementById("subjectList");
+    const sessionListEl = document.getElementById("sessionList");
+    const memoEl = document.getElementById("memo");
+    const todoInputEl = document.getElementById("todoInput");
+    const todoAddBtn = document.getElementById("todoAdd");
+    const todoListEl = document.getElementById("todoList");
+    const linkCalendarEl = document.getElementById("linkCalendar");
+    const rightTabsEl = document.getElementById("rightTabs");
+    const tabAutoEl = document.getElementById("tabAuto");
+    const tabManualEl = document.getElementById("tabManual");
+    const manualDateEl = document.getElementById("manualDate");
+    const manualSubjectEl = document.getElementById("manualSubject");
+    const manualStartEl = document.getElementById("manualStart");
+    const manualEndEl = document.getElementById("manualEnd");
+    const manualMinutesEl = document.getElementById("manualMinutes");
+    const manualAddBtn = document.getElementById("manualAdd");
+    const timerEl = document.getElementById("timer");
+    const timerStatusEl = document.getElementById("timerStatus");
+    const progressValueEl = document.getElementById("progressValue");
+    const progressBadgeEl = document.getElementById("progressBadge");
+    const qtyProgressEl = document.getElementById("qtyProgress");
+    const trendCanvas = document.getElementById("trendChart");
+    const barCanvas = document.getElementById("barChart");
+    const rangeTabsEl = document.getElementById("rangeTabs");
+    const calendarGridEl = document.getElementById("calendarGrid");
+    const summaryDateEl = document.getElementById("summaryDate");
+    const summaryTimeEl = document.getElementById("summaryTime");
+    const summaryQtyEl = document.getElementById("summaryQty");
+    const summaryTodoEl = document.getElementById("summaryTodo");
+    const summaryTodoListEl = document.getElementById("summaryTodoList");
+    const summaryMemoEl = document.getElementById("summaryMemo");
+    const storageStatusEl = document.getElementById("storageStatus");
+    const breakOverlayEl = document.getElementById("breakOverlay");
+    const breakTimerEl = document.getElementById("breakTimer");
+
+    const connectBtn = document.getElementById("connect");
+    const saveNowBtn = document.getElementById("saveNow");
+    const startBtn = document.getElementById("start");
+    const stopBtn = document.getElementById("stop");
+    const addSubjectBtn = document.getElementById("addSubject");
+    const resumeBtn = document.getElementById("resume");
+
+    let data = {
+      subjects: [],
+      sessions: [],
+      notes: {},
+      dailyGoals: {},
+      quantityGoals: {},
+      quantityDone: {},
+      quantityUnits: {},
+      todos: {}
+    };
+
+    let running = false;
+    let timerStart = null;
+    let timerInterval = null;
+    let breakInterval = null;
+    let breakEnd = null;
+    let currentRange = "day";
+    let selectedDate = null;
+
+    const BREAK_AFTER_MS = 50 * 60 * 1000;
+    const BREAK_DURATION_MS = 10 * 60 * 1000;
+    const API_URL = "https://script.google.com/macros/s/AKfycbx7VTsbH82hvXRMeKRcDReVx1vnmARef7BBUT6KT9ObwRiYiwbKahQLTN8KmJPEhYwt/exec";
+    const API_TOKEN = "5322";
+
+    function pad(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function formatDuration(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      return `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+
+    function formatMinutes(ms) {
+      return Math.round(ms / 60000);
+    }
+
+    function formatMinutesRaw(ms) {
+      return ms / 60000;
+    }
+
+    function parseTimeToSeconds(value) {
+      if (!value) return null;
+      const parts = value.split(":").map(Number);
+      if (parts.length < 2) return null;
+      const h = parts[0] || 0;
+      const m = parts[1] || 0;
+      const s = parts[2] || 0;
+      return h * 3600 + m * 60 + s;
+    }
+
+    function todayKey() {
+      return studyDateEl.value || new Date().toISOString().slice(0, 10);
+    }
+
+    function activeTodoKey() {
+      if (linkCalendarEl && linkCalendarEl.checked) {
+        return selectedDate || todayKey();
+      }
+      return todayKey();
+    }
+
+    function loadDayFields(key) {
+      memoEl.value = data.notes[key] || "";
+      dailyGoalEl.value = data.dailyGoals[key] || "";
+      qtyGoalEl.value = data.quantityGoals[key] || "";
+      qtyDoneEl.value = data.quantityDone[key] || "";
+      qtyUnitEl.value = data.quantityUnits[key] || "";
+    }
+
+    function formatDateKey(date) {
+      return date.toISOString().slice(0, 10);
+    }
+
+    function dateFromKey(key) {
+      return new Date(`${key}T00:00:00`);
+    }
+
+    function getWeekStart(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = (day + 6) % 7;
+      d.setDate(d.getDate() - diff);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function getGroupKey(date, range) {
+      const year = date.getFullYear();
+      const month = date.getMonth();
+      if (range === "day") {
+        return date.toISOString().slice(0, 10);
+      }
+      if (range === "week") {
+        return getWeekStart(date).toISOString().slice(0, 10);
+      }
+      if (range === "month") {
+        return `${year}-${pad(month + 1)}`;
+      }
+      if (range === "quarter") {
+        const q = Math.floor(month / 3) + 1;
+        return `${year}-Q${q}`;
+      }
+      const half = month < 6 ? 1 : 2;
+      return `${year}-H${half}`;
+    }
+
+    function getTodaySessions() {
+      const key = todayKey();
+      return data.sessions.filter(item => item.date === key);
+    }
+
+    function totalTodayMs() {
+      return getTodaySessions().reduce((acc, item) => acc + item.durationMs, 0);
+    }
+
+    function updateTimerDisplay() {
+      if (!running || !timerStart) {
+        timerEl.textContent = "00:00:00";
+        return;
+      }
+      const elapsed = Date.now() - timerStart;
+      timerEl.textContent = formatDuration(elapsed);
+      if (elapsed >= BREAK_AFTER_MS) {
+        triggerBreak();
+      }
+    }
+
+    function renderSubjects() {
+      subjectSelectEl.innerHTML = "";
+      subjectListEl.innerHTML = "";
+      manualSubjectEl.innerHTML = "";
+      if (!data.subjects.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "과목 없음";
+        subjectSelectEl.appendChild(opt);
+        const opt2 = document.createElement("option");
+        opt2.value = "";
+        opt2.textContent = "과목 없음";
+        manualSubjectEl.appendChild(opt2);
+        return;
+      }
+      data.subjects.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = item.name;
+        subjectSelectEl.appendChild(opt);
+        const opt2 = document.createElement("option");
+        opt2.value = item.id;
+        opt2.textContent = item.name;
+        manualSubjectEl.appendChild(opt2);
+
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = item.name;
+        const del = document.createElement("button");
+        del.textContent = "삭제";
+        del.className = "secondary";
+        del.style.padding = "4px 8px";
+        del.addEventListener("click", () => {
+          data.subjects = data.subjects.filter(sub => sub.id !== item.id);
+          data.sessions = data.sessions.filter(s => s.subjectId !== item.id);
+          scheduleSave();
+          renderAll();
+        });
+        li.appendChild(span);
+        li.appendChild(del);
+        subjectListEl.appendChild(li);
+      });
+    }
+
+    function renderSessions() {
+      sessionListEl.innerHTML = "";
+      const sessions = getTodaySessions();
+      if (!sessions.length) {
+        const li = document.createElement("li");
+        li.textContent = "아직 기록이 없습니다.";
+        sessionListEl.appendChild(li);
+        return;
+      }
+      sessions.forEach(item => {
+        const subject = data.subjects.find(s => s.id === item.subjectId);
+        const li = document.createElement("li");
+        const left = document.createElement("div");
+        left.textContent = `${subject ? subject.name : "과목"} · ${formatDuration(item.durationMs)}`;
+        const right = document.createElement("span");
+        right.className = "badge";
+        right.textContent = item.timeRange;
+        const del = document.createElement("button");
+        del.textContent = "X";
+        del.className = "secondary";
+        del.style.padding = "4px 8px";
+        del.addEventListener("click", () => {
+          data.sessions = data.sessions.filter(s => s.id !== item.id);
+          scheduleSave();
+          renderAll();
+        });
+        li.appendChild(left);
+        li.appendChild(right);
+        li.appendChild(del);
+        sessionListEl.appendChild(li);
+      });
+    }
+
+    function renderTodos() {
+      const key = activeTodoKey();
+      const items = data.todos[key] || [];
+      todoListEl.innerHTML = "";
+      if (!items.length) {
+      const li = document.createElement("li");
+      li.textContent = "할 일이 없습니다.";
+      todoListEl.appendChild(li);
+      renderDaySummary();
+      return;
+      }
+      items.forEach(item => {
+        const li = document.createElement("li");
+        const left = document.createElement("div");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = Boolean(item.done);
+        checkbox.addEventListener("change", () => {
+          item.done = checkbox.checked;
+          scheduleSave();
+          renderTodos();
+        });
+        const text = document.createElement("span");
+        text.textContent = item.text;
+        if (item.done) text.classList.add("todo-done");
+        left.appendChild(checkbox);
+        left.appendChild(text);
+        left.style.display = "flex";
+        left.style.gap = "8px";
+        left.style.alignItems = "center";
+        const del = document.createElement("button");
+        del.textContent = "X";
+        del.className = "secondary";
+        del.style.padding = "4px 8px";
+        del.addEventListener("click", () => {
+          data.todos[key] = items.filter(t => t.id !== item.id);
+          scheduleSave();
+          renderTodos();
+        });
+        li.appendChild(left);
+        li.appendChild(del);
+        todoListEl.appendChild(li);
+      });
+      renderDaySummary();
+    }
+
+    function renderProgress() {
+      const goal = Number(dailyGoalEl.value || 0);
+      const todayMinutes = formatMinutes(totalTodayMs());
+      const percent = goal > 0 ? Math.round((todayMinutes / goal) * 100) : 0;
+      progressValueEl.textContent = `${percent}%`;
+      if (percent >= 100) {
+        progressValueEl.style.color = "var(--good)";
+        progressBadgeEl.textContent = "상승";
+        progressBadgeEl.style.background = "#f3c3b0";
+      } else if (percent === 0) {
+        progressValueEl.style.color = "var(--muted)";
+        progressBadgeEl.textContent = "대기";
+        progressBadgeEl.style.background = "#e6d8c5";
+      } else {
+        progressValueEl.style.color = "var(--bad)";
+        progressBadgeEl.textContent = "하락";
+        progressBadgeEl.style.background = "#c4d6e6";
+      }
+      const qtyGoal = Number(qtyGoalEl.value || 0);
+      const qtyDone = Number(qtyDoneEl.value || 0);
+      const unit = qtyUnitEl.value.trim() || "단위";
+      const qtyPercent = qtyGoal > 0 ? Math.round((qtyDone / qtyGoal) * 100) : 0;
+      qtyProgressEl.textContent = `목표량 ${qtyGoal} ${unit} / 달성 ${qtyDone} ${unit} (${qtyPercent}%)`;
+    }
+
+    function renderTrend() {
+      const ctx = trendCanvas.getContext("2d");
+      const width = trendCanvas.width;
+      const height = trendCanvas.height;
+      ctx.clearRect(0, 0, width, height);
+
+      const days = [];
+      for (let i = 6; i >= 0; i -= 1) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        days.push(d.toISOString().slice(0, 10));
+      }
+      const values = days.map(day => {
+        const ms = data.sessions.filter(s => s.date === day).reduce((acc, item) => acc + item.durationMs, 0);
+        return formatMinutes(ms);
+      });
+      const max = Math.max(60, ...values);
+      const padding = 24;
+      const stepX = (width - padding * 2) / (days.length - 1);
+
+      ctx.strokeStyle = "#c9b59d";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padding, height - padding);
+      ctx.lineTo(width - padding, height - padding);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#d16b4e";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      values.forEach((val, idx) => {
+        const x = padding + idx * stepX;
+        const y = height - padding - (val / max) * (height - padding * 2);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = "#2f5f7a";
+      values.forEach((val, idx) => {
+        const x = padding + idx * stepX;
+        const y = height - padding - (val / max) * (height - padding * 2);
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function buildRangeKeys(range) {
+      const keys = [];
+      const labels = [];
+      const now = new Date();
+      if (range === "day") {
+        for (let i = 13; i >= 0; i -= 1) {
+          const d = new Date(now);
+          d.setDate(d.getDate() - i);
+          keys.push(getGroupKey(d, range));
+          labels.push(`${pad(d.getMonth() + 1)}/${pad(d.getDate())}`);
+        }
+      } else if (range === "week") {
+        const start = getWeekStart(now);
+        for (let i = 7; i >= 0; i -= 1) {
+          const d = new Date(start);
+          d.setDate(d.getDate() - i * 7);
+          keys.push(getGroupKey(d, range));
+          labels.push(`${pad(d.getMonth() + 1)}/${pad(d.getDate())}`);
+        }
+      } else if (range === "month") {
+        for (let i = 5; i >= 0; i -= 1) {
+          const d = new Date(now);
+          d.setDate(1);
+          d.setMonth(d.getMonth() - i);
+          keys.push(getGroupKey(d, range));
+          labels.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}`);
+        }
+      } else if (range === "quarter") {
+        for (let i = 3; i >= 0; i -= 1) {
+          const d = new Date(now);
+          d.setMonth(d.getMonth() - i * 3);
+          const key = getGroupKey(d, range);
+          const q = Math.floor(d.getMonth() / 3) + 1;
+          keys.push(key);
+          labels.push(`${d.getFullYear()} Q${q}`);
+        }
+      } else {
+        for (let i = 3; i >= 0; i -= 1) {
+          const d = new Date(now);
+          d.setMonth(d.getMonth() - i * 6);
+          const key = getGroupKey(d, range);
+          const halfLabel = d.getMonth() < 6 ? 1 : 2;
+          keys.push(key);
+          labels.push(`${d.getFullYear()} H${halfLabel}`);
+        }
+      }
+      return { keys, labels };
+    }
+
+    function renderBars() {
+      const ctx = barCanvas.getContext("2d");
+      const width = barCanvas.width;
+      const height = barCanvas.height;
+      ctx.clearRect(0, 0, width, height);
+
+      const map = new Map();
+      data.sessions.forEach(session => {
+        const date = dateFromKey(session.date);
+        const key = getGroupKey(date, currentRange);
+        const prev = map.get(key) || 0;
+        map.set(key, prev + formatMinutesRaw(session.durationMs));
+      });
+      const { keys, labels } = buildRangeKeys(currentRange);
+      const values = keys.map(key => Math.round(map.get(key) || 0));
+      const max = Math.max(60, ...values);
+
+      const padding = 28;
+      const barWidth = (width - padding * 2) / values.length - 6;
+      ctx.strokeStyle = "#c9b59d";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padding, height - padding);
+      ctx.lineTo(width - padding, height - padding);
+      ctx.stroke();
+
+      values.forEach((val, idx) => {
+        const x = padding + idx * ((width - padding * 2) / values.length) + 3;
+        const barHeight = (val / max) * (height - padding * 2);
+        const y = height - padding - barHeight;
+        ctx.fillStyle = val >= 60 ? "#d16b4e" : "#2f5f7a";
+        ctx.fillRect(x, y, barWidth, barHeight);
+      });
+
+      ctx.fillStyle = "#6d6257";
+      ctx.font = "12px sans-serif";
+      labels.forEach((label, idx) => {
+        const x = padding + idx * ((width - padding * 2) / values.length) + 3;
+        ctx.fillText(label, x, height - 10);
+      });
+    }
+
+    function renderAll() {
+      renderSubjects();
+      renderSessions();
+      renderTodos();
+      renderProgress();
+      renderTrend();
+      renderBars();
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const base = studyDateEl.value ? new Date(`${studyDateEl.value}T00:00:00`) : new Date();
+      const firstDay = new Date(base.getFullYear(), base.getMonth(), 1);
+      const startDay = new Date(firstDay);
+      startDay.setDate(firstDay.getDate() - firstDay.getDay());
+
+      calendarGridEl.innerHTML = "";
+      for (let i = 0; i < 42; i += 1) {
+        const d = new Date(startDay);
+        d.setDate(startDay.getDate() + i);
+        const key = formatDateKey(d);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = String(d.getDate());
+        if (d.getMonth() !== base.getMonth()) {
+          btn.style.opacity = "0.4";
+        }
+        if (!selectedDate) {
+          selectedDate = todayKey();
+        }
+        if (key === selectedDate) {
+          btn.classList.add("active");
+        }
+        btn.addEventListener("click", () => {
+          selectedDate = key;
+          studyDateEl.value = key;
+          loadDayFields(key);
+          renderAll();
+        });
+        const todos = data.todos[key] || [];
+        if (todos.length && todos.every(item => item.done)) {
+          btn.classList.add("done-day");
+        }
+        calendarGridEl.appendChild(btn);
+      }
+      renderDaySummary();
+    }
+
+    function renderDaySummary() {
+      const key = selectedDate || todayKey();
+      const sessions = data.sessions.filter(s => s.date === key);
+      const totalMs = sessions.reduce((acc, item) => acc + item.durationMs, 0);
+      const qtyGoal = data.quantityGoals[key] || 0;
+      const qtyDone = data.quantityDone[key] || 0;
+      const unit = data.quantityUnits[key] || "단위";
+      const todos = data.todos[key] || [];
+      const doneCount = todos.filter(t => t.done).length;
+      const doneList = todos.filter(t => t.done).map(t => t.text);
+      const memo = (data.notes[key] || "").trim();
+
+      summaryDateEl.textContent = key;
+      summaryTimeEl.textContent = `공부 시간: ${formatDuration(totalMs)}`;
+      summaryQtyEl.textContent = `목표량/달성량: ${qtyGoal} ${unit} / ${qtyDone} ${unit}`;
+      summaryTodoEl.textContent = `체크리스트: ${doneCount}/${todos.length}`;
+      summaryTodoListEl.textContent = doneList.length ? `완료: ${doneList.join(", ")}` : "완료: -";
+      summaryMemoEl.textContent = memo ? `메모: ${memo}` : "메모: -";
+    }
+
+    function startTimer() {
+      if (running) return;
+      if (!data.subjects.length) {
+        alert("과목을 먼저 추가하세요.");
+        return;
+      }
+      if (!subjectSelectEl.value) {
+        alert("과목을 선택하세요.");
+        return;
+      }
+      running = true;
+      timerStart = Date.now();
+      timerStatusEl.textContent = "공부 중";
+      timerInterval = setInterval(updateTimerDisplay, 1000);
+    }
+
+    function stopTimer() {
+      if (!running) return;
+      const end = Date.now();
+      const duration = end - timerStart;
+      const startTime = new Date(timerStart);
+      const endTime = new Date(end);
+      const timeRange = `${pad(startTime.getHours())}:${pad(startTime.getMinutes())}:${pad(startTime.getSeconds())}~${pad(endTime.getHours())}:${pad(endTime.getMinutes())}:${pad(endTime.getSeconds())}`;
+
+      data.sessions.push({
+        id: `${Date.now()}_${Math.random().toString(16).slice(2)}`,
+        date: todayKey(),
+        subjectId: subjectSelectEl.value,
+        durationMs: duration,
+        timeRange
+      });
+      running = false;
+      timerStart = null;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerEl.textContent = "00:00:00";
+      timerStatusEl.textContent = "대기 중";
+      scheduleSave();
+      renderAll();
+    }
+
+    function addManualSession() {
+      if (!data.subjects.length) {
+        alert("과목을 먼저 추가하세요.");
+        return;
+      }
+      if (!manualSubjectEl.value) {
+        alert("과목을 선택하세요.");
+        return;
+      }
+      const dateKey = manualDateEl.value || todayKey();
+      const startSeconds = parseTimeToSeconds(manualStartEl.value);
+      const endSeconds = parseTimeToSeconds(manualEndEl.value);
+      let durationMs = 0;
+      let timeRange = "수동 입력";
+
+      if (startSeconds !== null && endSeconds !== null && endSeconds >= startSeconds) {
+        durationMs = (endSeconds - startSeconds) * 1000;
+        timeRange = `${manualStartEl.value}~${manualEndEl.value}`;
+      } else if (manualMinutesEl.value) {
+        durationMs = Number(manualMinutesEl.value) * 60000;
+      } else {
+        alert("시작/종료 시간이 없으면 분을 입력하세요.");
+        return;
+      }
+
+      data.sessions.push({
+        id: `${Date.now()}_${Math.random().toString(16).slice(2)}`,
+        date: dateKey,
+        subjectId: manualSubjectEl.value,
+        durationMs,
+        timeRange
+      });
+        manualStartEl.value = "";
+        manualEndEl.value = "";
+        manualMinutesEl.value = "";
+        selectedDate = dateKey;
+        scheduleSave();
+        renderAll();
+      }
+
+    function triggerBreak() {
+      if (breakInterval) return;
+      running = false;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      const sessionEnd = Date.now();
+      const duration = sessionEnd - timerStart;
+      const startTime = new Date(timerStart);
+      const endTime = new Date(sessionEnd);
+      const timeRange = `${pad(startTime.getHours())}:${pad(startTime.getMinutes())}:${pad(startTime.getSeconds())}~${pad(endTime.getHours())}:${pad(endTime.getMinutes())}:${pad(endTime.getSeconds())}`;
+      data.sessions.push({
+        id: `${Date.now()}_${Math.random().toString(16).slice(2)}`,
+        date: todayKey(),
+        subjectId: subjectSelectEl.value,
+        durationMs: duration,
+        timeRange
+      });
+      timerStart = null;
+      scheduleSave();
+      renderAll();
+
+      breakEnd = Date.now() + BREAK_DURATION_MS;
+      breakOverlayEl.style.display = "flex";
+      updateBreakTimer();
+      breakInterval = setInterval(updateBreakTimer, 1000);
+    }
+
+    function updateBreakTimer() {
+      const remaining = breakEnd - Date.now();
+      if (remaining <= 0) {
+        endBreak();
+        return;
+      }
+      breakTimerEl.textContent = formatDuration(remaining);
+    }
+
+    function endBreak() {
+      clearInterval(breakInterval);
+      breakInterval = null;
+      breakOverlayEl.style.display = "none";
+      breakTimerEl.textContent = "10:00";
+      timerStatusEl.textContent = "휴식 종료. 다시 시작하세요.";
+    }
+
+    function updateNotes() {
+      data.notes[todayKey()] = memoEl.value;
+      scheduleSave();
+      renderDaySummary();
+    }
+
+    function updateQuantity() {
+      const key = todayKey();
+      data.quantityGoals[key] = Number(qtyGoalEl.value || 0);
+      data.quantityDone[key] = Number(qtyDoneEl.value || 0);
+      data.quantityUnits[key] = qtyUnitEl.value.trim();
+      scheduleSave();
+      renderProgress();
+      renderDaySummary();
+    }
+
+    function updateDailyGoal() {
+      data.dailyGoals[todayKey()] = Number(dailyGoalEl.value || 0);
+      scheduleSave();
+      renderProgress();
+      renderTrend();
+    }
+
+    function addTodo() {
+      const text = todoInputEl.value.trim();
+      if (!text) return;
+      const key = activeTodoKey();
+      const items = data.todos[key] || [];
+      items.push({
+        id: `${Date.now()}_${Math.random().toString(16).slice(2)}`,
+        text,
+        done: false
+      });
+      data.todos[key] = items;
+      todoInputEl.value = "";
+      scheduleSave();
+      renderTodos();
+      renderDaySummary();
+    }
+
+    function scheduleSave() {
+      if (window.__saveTimer) clearTimeout(window.__saveTimer);
+      window.__saveTimer = setTimeout(() => {
+        saveData();
+      }, 400);
+    }
+
+    function normalizeData(raw) {
+      const safe = raw || {};
+      return {
+        subjects: safe.subjects || [],
+        sessions: safe.sessions || [],
+        notes: safe.notes || {},
+        dailyGoals: safe.dailyGoals || {},
+        quantityGoals: safe.quantityGoals || {},
+        quantityDone: safe.quantityDone || {},
+        quantityUnits: safe.quantityUnits || {},
+        todos: safe.todos || {}
+      };
+    }
+
+    function loadFromCloud() {
+      const callbackName = `plannerCb_${Date.now()}`;
+      window[callbackName] = (payload) => {
+        try {
+          if (payload && payload.ok === false) throw new Error("load failed");
+          data = normalizeData((payload && payload.data) || payload || {});
+          storageStatusEl.textContent = "구글 불러오기 완료";
+          loadDayFields(todayKey());
+          renderAll();
+        } catch (err) {
+          storageStatusEl.textContent = "구글 불러오기 실패";
+        } finally {
+          delete window[callbackName];
+        }
+      };
+      const script = document.createElement("script");
+      script.src = `${API_URL}?callback=${callbackName}&token=${API_TOKEN}`;
+      script.onerror = () => {
+        storageStatusEl.textContent = "구글 불러오기 실패";
+        delete window[callbackName];
+      };
+      document.body.appendChild(script);
+    }
+
+    async function saveData() {
+      try {
+        const body = new URLSearchParams({ token: API_TOKEN, data: JSON.stringify(data) });
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body
+        });
+        storageStatusEl.textContent = "구글 저장 요청됨";
+      } catch (err) {
+        storageStatusEl.textContent = "구글 저장 실패";
+      }
+    }
+
+    function init() {
+      studyDateEl.valueAsDate = new Date();
+      manualDateEl.valueAsDate = new Date();
+      selectedDate = todayKey();
+      startBtn.addEventListener("click", startTimer);
+      stopBtn.addEventListener("click", stopTimer);
+      addSubjectBtn.addEventListener("click", () => {
+        const name = prompt("과목 이름을 입력하세요.");
+        if (!name) return;
+        data.subjects.push({
+          id: `${Date.now()}_${Math.random().toString(16).slice(2)}`,
+          name
+        });
+        scheduleSave();
+        renderAll();
+      });
+      memoEl.addEventListener("input", updateNotes);
+      qtyGoalEl.addEventListener("input", updateQuantity);
+      qtyDoneEl.addEventListener("input", updateQuantity);
+      qtyUnitEl.addEventListener("input", updateQuantity);
+      dailyGoalEl.addEventListener("input", updateDailyGoal);
+      studyDateEl.addEventListener("change", () => {
+        loadDayFields(todayKey());
+        selectedDate = todayKey();
+        renderAll();
+      });
+      linkCalendarEl.addEventListener("change", () => {
+        renderTodos();
+      });
+      rightTabsEl.addEventListener("click", (event) => {
+        const btn = event.target.closest("button[data-tab]");
+        if (!btn) return;
+        rightTabsEl.querySelectorAll("button").forEach(el => el.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        tabAutoEl.classList.toggle("active", tab === "auto");
+        tabManualEl.classList.toggle("active", tab === "manual");
+      });
+      manualAddBtn.addEventListener("click", addManualSession);
+      todoAddBtn.addEventListener("click", addTodo);
+      rangeTabsEl.addEventListener("click", (event) => {
+        const btn = event.target.closest("button[data-range]");
+        if (!btn) return;
+        currentRange = btn.dataset.range;
+        rangeTabsEl.querySelectorAll("button").forEach(el => el.classList.remove("active"));
+        btn.classList.add("active");
+        renderBars();
+      });
+      connectBtn.addEventListener("click", loadFromCloud);
+      saveNowBtn.addEventListener("click", saveData);
+      resumeBtn.addEventListener("click", endBreak);
+      loadFromCloud();
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
